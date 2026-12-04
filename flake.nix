@@ -53,7 +53,7 @@
 
           devShell = {
             mkShellArgs.shellHook = ''
-              ${config.pre-commit.installationScript}
+              ${config.pre-commit.shellHook}
             '';
             #
             #  # Programs you want to make available in the shell.
