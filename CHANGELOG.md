@@ -1,6 +1,6 @@
 # Revision history for releaser
 
-## Unreleased
+## 0.3.0.3 -- 2026-12-04
 
 * Cabal 3.14 support (GHC 9.12)
 
