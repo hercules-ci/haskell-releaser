@@ -17,6 +17,13 @@
 
       herculesCI.ciSystems = [ "x86_64-linux" "aarch64-darwin" ];
 
+      hercules-ci.flake-update = {
+        enable = true;
+        when = {
+          dayOfMonth = [ 1 ];
+        };
+      };
+
       perSystem = { config, self', pkgs, system, ... }: {
 
         haskellProjects.default = {
