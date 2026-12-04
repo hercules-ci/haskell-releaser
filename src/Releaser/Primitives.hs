@@ -46,6 +46,9 @@ import Distribution.Types.PackageDescription (package)
 import Distribution.Types.PackageId (pkgName, pkgVersion)
 import Distribution.Types.PackageName (unPackageName)
 import Distribution.Types.Version (mkVersion', versionNumbers)
+#if MIN_VERSION_Cabal(3,14,0)
+import Distribution.Utils.Path (interpretSymbolicPath, makeSymbolicPath)
+#endif
 import Distribution.Verbosity (Verbosity, normal, silent)
 import System.Console.Pretty (Color (..), color)
 import System.Directory (findExecutable)
@@ -90,11 +93,22 @@ readGenericPackageDescription v p = do
     (_warnings, Left (v, e)) -> fail $ "Cabal file " ++ p ++ " has problems:\n" ++ unlines (map (showPError p) (toList e))
 #endif
 
+-- | Find the Cabal file in a folder, as a path that includes the folder
+findCabalFile :: FilePath -> IO FilePath
+#if MIN_VERSION_Cabal(3,14,0)
+findCabalFile dir =
+  interpretSymbolicPath pkgDir <$> tryFindPackageDesc silent pkgDir
+  where
+    pkgDir = Just (makeSymbolicPath dir)
+#else
+findCabalFile = tryFindPackageDesc silent
+#endif
+
 -- | Given a folder, find a Cabal file and read the package version
 cabalRead :: FilePath -> IO CabalInfo
 cabalRead dir = do
   logStep $ "Looking for a cabal file in " <> dir
-  cabalFile <- tryFindPackageDesc silent dir
+  cabalFile <- findCabalFile dir
   genericPackageDescription <- readGenericPackageDescription silent cabalFile
   let pkgversion = pkgVersion $ package $ packageDescription genericPackageDescription
       pkgname = pkgName $ package $ packageDescription genericPackageDescription
@@ -111,7 +125,7 @@ cabalWriteVersion :: FilePath -> String -> IO ()
 cabalWriteVersion dir versionStr = do
   if validCabalVersion versionStr
     then do
-      cabalFile <- tryFindPackageDesc silent dir
+      cabalFile <- findCabalFile dir
       cabalinfo <- cabalRead dir
       cabal <- T.readFile cabalFile
       let versionPrev :: T.Text

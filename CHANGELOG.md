@@ -1,5 +1,9 @@
 # Revision history for releaser
 
+## Unreleased
+
+* Cabal 3.14 support (GHC 9.12)
+
 ## 0.3.0.2 -- 2023-11-01
 
 * New primitive `assertCommandExists`
